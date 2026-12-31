@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-unbounded), var(--font-onest), ui-sans-serif,
+    system-ui, sans-serif;
+}
+
+@theme {
+  --color-cielo: #dcecf3; /* fondo general */
+  --color-papel: #f7fbfc; /* superficies claras */
+  --color-tinta: #0f2238; /* texto */
+  --color-noche: #0a1830; /* paneles nocturnos */
+  --color-yerba: #2c6a3b; /* acciones */
+  --color-yerba-osc: #1f4f2b;
+  --color-calabaza: #e8731a; /* acento */
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cielo);
+  color: var(--color-tinta);
+  min-height: 100vh;
+}
+
+::selection {
+  background: rgb(232 115 26 / 0.35);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-calabaza);
+  outline-offset: 3px;
+}
+
+/* ---------- Estrellas (hero y pie) ---------- */
+.stars-a,
+.stars-b {
+  background-repeat: repeat;
+}
+
+.stars-a {
+  background-image:
+    radial-gradient(1.3px 1.3px at 8% 14%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 22% 62%, rgb(255 255 255 / 0.85) 98%, transparent),
+    radial-gradient(1.6px 1.6px at 41% 28%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 57% 80%, rgb(255 255 255 / 0.8) 98%, transparent),
+    radial-gradient(1.4px 1.4px at 73% 18%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 88% 55%, rgb(255 255 255 / 0.85) 98%, transparent),
+    radial-gradient(1.2px 1.2px at 93% 90%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 33% 92%, rgb(255 255 255 / 0.8) 98%, transparent);
+  background-size: 360px 360px;
+  animation: drift-a 180s linear infinite;
+}
+
+.stars-b {
+  background-image:
+    radial-gradient(1px 1px at 14% 40%, rgb(255 255 255 / 0.7) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 36% 8%, rgb(190 225 245 / 0.9) 98%, transparent),
+    radial-gradient(1px 1px at 52% 55%, rgb(255 255 255 / 0.7) 98%, transparent),
+    radial-gradient(1.8px 1.8px at 68% 72%, rgb(255 226 190 / 0.9) 98%, transparent),
+    radial-gradient(1px 1px at 81% 33%, rgb(255 255 255 / 0.7) 98%, transparent),
+    radial-gradient(1.2px 1.2px at 96% 12%, rgb(190 225 245 / 0.9) 98%, transparent);
+  background-size: 540px 540px;
+  animation: drift-b 300s linear infinite;
+}
+
+@keyframes drift-a {
+  to {
+    background-position: 360px 360px;
+  }
+}
+
+@keyframes drift-b {
+  to {
+    background-position: -540px 540px;
+  }
+}
+
+/* ---------- Órbitas ---------- */
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbit {
+  animation: orbit var(--dur, 60s) linear infinite;
+}
+
+/* Gira al revés a la misma velocidad: el objeto queda derecho mientras orbita. */
+.orbit-rev {
+  animation: orbit var(--dur, 60s) linear infinite reverse;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+.float {
+  animation: float 7s ease-in-out infinite;
+}
+
+/* ---------- Productos ---------- */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.card-in {
+  animation: card-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+.planet-ring {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.planet:hover .planet-ring,
+.planet:focus-visible .planet-ring {
+  opacity: 1;
+  animation: orbit 16s linear infinite;
+}
+
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.bump {
+  animation: bump 0.35s ease-out;
+}
+
+/* ---------- Carga ---------- */
+.skeleton {
+  background: linear-gradient(
+    100deg,
+    rgb(255 255 255 / 0.35) 30%,
+    rgb(255 255 255 / 0.8) 50%,
+    rgb(255 255 255 / 0.35) 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- Accesibilidad: sin movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

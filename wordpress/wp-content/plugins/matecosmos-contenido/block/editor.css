@@ -1,0 +1,14 @@
+.mc-consejo {
+	border-left: 4px solid #e8731a;
+	border-radius: 0 16px 16px 0;
+	background: #f7fbfc;
+	padding: 16px 22px;
+}
+.mc-consejo__titulo {
+	display: block;
+	margin-bottom: 4px;
+	color: #e8731a;
+}
+.mc-consejo p {
+	margin: 0;
+}

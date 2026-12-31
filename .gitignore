@@ -1,0 +1,44 @@
+# --- Secretos y entorno local (NUNCA se suben) ---
+/.env
+/.env.*
+!/.env.example
+/backend/.env
+/backend/.env.*
+!/backend/.env.example
+*.pem
+
+# --- Dependencias y compilados ---
+node_modules/
+vendor/
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# --- Archivos de editores y sistema ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# --- WordPress: solo se versiona el código propio (plugins matecosmos-*) ---
+wordpress/wp-content/*
+!wordpress/wp-content/plugins/
+wordpress/wp-content/plugins/*
+!wordpress/wp-content/plugins/matecosmos-*/
+!wordpress/wp-content/plugins/matecosmos-*.php
+# Fotos de productos: pertenecen a sus autores, no se redistribuyen en el repositorio
+wordpress/wp-content/matecosmos-imagenes/
+
+# --- Laravel ---
+backend/storage/*.key
+backend/database/*.sqlite
+
+# --- Symfony ---
+shipping/var/
+shipping/.env.local
+shipping/.env.*.local
+
+# --- Copias de seguridad ---
+*.bak

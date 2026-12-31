@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "matecosmos/consejo",
+	"title": "Consejo matero",
+	"category": "text",
+	"icon": "lightbulb",
+	"description": "Recuadro destacado con un consejo para los artículos del blog.",
+	"attributes": {
+		"texto": {
+			"type": "string",
+			"source": "html",
+			"selector": "p"
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./editor.css"
+}

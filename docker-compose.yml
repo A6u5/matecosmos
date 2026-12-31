@@ -1,0 +1,123 @@
+name: ecommerce-php
+
+services:
+  # --- Base de datos de WordPress / WooCommerce ---
+  db-wp:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${WP_DB_NAME:-wordpress}
+      MYSQL_USER: ${WP_DB_USER:-wp_user}
+      MYSQL_PASSWORD: ${WP_DB_PASSWORD:-wp_pass}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_pass}
+    volumes:
+      - db_wp_data:/var/lib/mysql
+
+  # --- Base de datos de Laravel ---
+  db-laravel:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${LARAVEL_DB_NAME:-laravel}
+      MYSQL_USER: ${LARAVEL_DB_USER:-laravel_user}
+      MYSQL_PASSWORD: ${LARAVEL_DB_PASSWORD:-laravel_pass}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_pass}
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_laravel_data:/var/lib/mysql
+
+  # --- WordPress + WooCommerce (catalogo, contenido y pedidos) ---
+  wordpress:
+    image: wordpress:php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      - db-wp
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db-wp
+      WORDPRESS_DB_NAME: ${WP_DB_NAME:-wordpress}
+      WORDPRESS_DB_USER: ${WP_DB_USER:-wp_user}
+      WORDPRESS_DB_PASSWORD: ${WP_DB_PASSWORD:-wp_pass}
+      MATECOSMOS_API_TOKEN: ${MATECOSMOS_API_TOKEN}
+    volumes:
+      - ./wordpress/wp-content:/var/www/html/wp-content
+
+  # --- Laravel (API, pagos, emails y panel de gestion) ---
+  laravel:
+    build:
+      context: ./backend
+      dockerfile_inline: |
+        FROM php:8.3-cli
+        RUN apt-get update && apt-get install -y git unzip libzip-dev \
+            && docker-php-ext-install pdo_mysql zip \
+            && rm -rf /var/lib/apt/lists/*
+        COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+        WORKDIR /app
+    restart: unless-stopped
+    depends_on:
+      - db-laravel
+      - wordpress
+      - mailpit
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db-laravel
+      DB_DATABASE: ${LARAVEL_DB_NAME:-laravel}
+      DB_USERNAME: ${LARAVEL_DB_USER:-laravel_user}
+      DB_PASSWORD: ${LARAVEL_DB_PASSWORD:-laravel_pass}
+      WP_BASE_URL: http://wordpress
+      MATECOSMOS_API_TOKEN: ${MATECOSMOS_API_TOKEN}
+    volumes:
+      - ./backend:/app
+    command: >
+      sh -c "composer install --no-interaction --prefer-dist &&
+      php artisan serve --host=0.0.0.0 --port=8000"
+
+  # --- Microservicio de envios (Symfony) ---
+  shipping:
+    build:
+      context: ./shipping
+      dockerfile_inline: |
+        FROM php:8.3-cli
+        RUN apt-get update && apt-get install -y git unzip \
+            && rm -rf /var/lib/apt/lists/*
+        COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+        WORKDIR /app
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./shipping:/app
+    command: >
+      sh -c "composer install --no-interaction --prefer-dist &&
+      php -S 0.0.0.0:8001 -t public"
+
+  # --- Next.js (tienda) ---
+  frontend:
+    image: node:22
+    restart: unless-stopped
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api
+      API_URL: http://laravel:8000/api
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    volumes:
+      - ./frontend:/app
+    command: >
+      sh -c "npm install && npm run dev"
+
+  # --- Bandeja de entrada de pruebas para los emails ---
+  mailpit:
+    image: axllent/mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  db_wp_data:
+  db_laravel_data:

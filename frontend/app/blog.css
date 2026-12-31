@@ -1,0 +1,64 @@
+/* Estilos del contenido que viene de WordPress (artículos del blog). */
+.post-content {
+  font-size: 1.075rem;
+  line-height: 1.8;
+  color: rgb(15 34 56 / 0.88);
+}
+
+.post-content > * + * {
+  margin-top: 1.25rem;
+}
+
+.post-content h2,
+.post-content h3 {
+  margin-top: 2.25rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-tinta);
+}
+
+.post-content a {
+  color: var(--color-yerba);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.post-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 1.5rem;
+}
+
+.post-content ul,
+.post-content ol {
+  padding-left: 1.4rem;
+}
+
+.post-content ul {
+  list-style: disc;
+}
+
+.post-content ol {
+  list-style: decimal;
+}
+
+/* Bloque propio "Consejo matero" */
+.post-content .mc-consejo {
+  border-left: 4px solid var(--color-calabaza);
+  border-radius: 0 1.25rem 1.25rem 0;
+  background: var(--color-papel);
+  padding: 1.1rem 1.4rem;
+}
+
+.post-content .mc-consejo__titulo {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: #a84700;
+}
+
+.post-content .mc-consejo p {
+  margin: 0;
+}
