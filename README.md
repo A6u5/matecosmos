@@ -94,6 +94,34 @@ Decisiones de diseño:
 - **Consulta periódica en vez de webhooks.** Mercado Pago no acepta `localhost` como URL de retorno ni de notificación, así que la página del pedido consulta el estado. En producción conviene sumar el webhook (ver "Próximos pasos").
 - **Un servicio separado para el envío** (Symfony): una regla de negocio con su propio ciclo de tests, que puede crecer (transportistas, tarifas) sin tocar el resto.
 
+## Decisiones técnicas
+
+Lo que elegí, por qué, y qué cambiaría en producción.
+
+**WordPress/WooCommerce como backend headless, no como tema clásico.**
+Quería que quien administra la tienda siga usando lo que ya conoce (productos, pedidos, entradas de blog), y que la tienda pública sea una app moderna aparte. Next.js consume los datos por API, así que el diseño no queda atado a un tema de WordPress. El contenido editable (banners, testimonios, blog y el bloque "Consejo matero") vive en WordPress como tipos de contenido propios, sin tocar el código.
+
+**Laravel en el medio, en lugar de llamar a WooCommerce directo desde el navegador.**
+Next.js nunca habla con WordPress. Todo pasa por Laravel, que valida los datos, arma la respuesta que necesita la tienda y guarda las credenciales. Así las claves de WooCommerce y el token de Mercado Pago viven solo en el backend, y el frontend recibe únicamente lo que puede mostrar.
+
+**El costo de envío es un microservicio en Symfony.**
+Es una regla de negocio con entrada y salida claras (código postal e ítems → costo, zona y plazo), sin base de datos y fácil de probar aparte. Separarlo muestra cómo dos frameworks PHP pueden colaborar por HTTP, y deja cambiar las tarifas sin tocar la API principal. Si el servicio no responde, el pedido se cancela en WooCommerce en lugar de quedar a medias.
+
+**Confirmación de pago por consulta (polling), no por webhook.**
+La página del pedido pregunta a Laravel cada 4 segundos, y Laravel consulta a Mercado Pago por la referencia del pedido. Antes de marcar un pedido como pagado valida el estado, el monto y la moneda. La actualización se hace con una operación atómica, así el email de "pago confirmado" sale una sola vez aunque lleguen consultas en paralelo. Elegí polling porque un webhook necesita una URL pública y este proyecto corre en local. **En producción usaría un webhook** (`notification_url`), que además permite confirmar pagos asíncronos como efectivo o transferencia.
+
+**El plugin de WordPress se protege con un token compartido.**
+Laravel usa un plugin propio para crear pedidos y cambiar su estado. Ese plugin solo acepta pedidos que traigan el token secreto (`X-Matecosmos-Token`). Sin él, nadie de afuera puede marcar un pedido como pagado.
+
+**Seguridad pensada desde el principio, no al final.**
+CORS limitado al origen de la tienda, límites de uso por ruta (crear pedidos es más restrictivo que consultar el catálogo), panel `/admin` con credenciales que, si no están configuradas, lo dejan bloqueado, y WordPress endurecido (sin listado público de usuarios, sin XML-RPC, sin edición de archivos desde el panel). El repositorio no incluye secretos: los `.env` están ignorados y hay un `.env.example` de cada servicio.
+
+**Todo levanta con Docker Compose y se prueba en CI.**
+Un solo comando arranca los siete servicios, incluyendo Mailpit para ver los emails sin enviar nada real. GitHub Actions corre los tests de Laravel y Symfony, el estilo de código, el lint y el build del frontend en cada push, para que un cambio que rompe algo se note enseguida.
+
+**Rendimiento: caché donde importa.**
+El contenido del blog y de la portada se cachea 60 segundos en Laravel, y las imágenes de producto se sirven en varios tamaños (`srcset`) para que el navegador descargue solo el que necesita.
+
 ## Stack
 
 | Capa | Tecnología |
